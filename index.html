@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transform Your Clinic with AI Automation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #000;
+            color: white;
+            overflow: hidden;
+        }
+
+        .video-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .scene {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .scene.active {
+            opacity: 1;
+        }
+
+        .scene h1 {
+            font-size: 4em;
+            margin-bottom: 30px;
+            animation: slideDown 1s ease-out;
+        }
+
+        .scene h2 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            animation: slideDown 1s ease-out;
+        }
+
+        .scene p {
+            font-size: 1.8em;
+            line-height: 1.6;
+            max-width: 900px;
+            animation: fadeIn 1.5s ease-out;
+        }
+
+        /* Scene Backgrounds */
+        .scene-1 { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .scene-2 { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .scene-3 { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .scene-4 { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .scene-5 { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        .scene-6 { background: linear-gradient(135deg, #30cfd0 0%, #330867 100%); }
+        .scene-7 { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); }
+        .scene-8 { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); }
+        .scene-9 { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+
+        /* Problem Scene Styling */
+        .problem-icon {
+            font-size: 8em;
+            margin-bottom: 30px;
+            animation: shake 2s infinite;
+        }
+
+        .solution-icon {
+            font-size: 8em;
+            margin-bottom: 30px;
+            animation: bounce 2s infinite;
+        }
+
+        .benefit-box {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 30px;
+            border-radius: 20px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+            animation: slideUp 1s ease-out;
+        }
+
+        .benefit-box h3 {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 40px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .stat {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 30px 50px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            animation: popIn 0.8s ease-out;
+        }
+
+        .stat-number {
+            font-size: 4em;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 1.3em;
+            margin-top: 10px;
+        }
+
+        /* Message bubbles for chat scenes */
+        .chat-container {
+            max-width: 600px;
+            margin: 30px auto;
+        }
+
+        .message-bubble {
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            padding: 20px 30px;
+            border-radius: 25px;
+            margin: 15px 0;
+            font-size: 1.4em;
+            text-align: left;
+            animation: slideInLeft 0.8s ease-out;
+            animation-fill-mode: backwards;
+        }
+
+        .message-bubble:nth-child(1) { animation-delay: 0.3s; }
+        .message-bubble:nth-child(2) { animation-delay: 0.8s; }
+        .message-bubble:nth-child(3) { animation-delay: 1.3s; }
+        .message-bubble:nth-child(4) { animation-delay: 1.8s; }
+
+        .missed-message {
+            background: rgba(255, 0, 0, 0.3);
+            color: white;
+            animation: shake 0.5s ease-out;
+            animation-delay: 2.5s;
+        }
+
+        /* Progress bar */
+        .progress-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            height: 5px;
+            background: white;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Control buttons */
+        .controls {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        .control-btn {
+            background: rgba(255, 255, 255, 0.3);
+            border: 2px solid white;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1em;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.5);
+            transform: scale(1.05);
+        }
+
+        /* Animations */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .scene h1 { font-size: 2.5em; }
+            .scene h2 { font-size: 2em; }
+            .scene p { font-size: 1.3em; }
+            .problem-icon, .solution-icon { font-size: 5em; }
+            .stat-number { font-size: 2.5em; }
+            .stats { flex-direction: column; gap: 20px; }
+            .controls { bottom: 15px; right: 15px; }
+            .control-btn { padding: 10px 20px; font-size: 0.9em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="video-container">
+        <!-- Scene 1: Opening -->
+        <div class="scene scene-1 active" data-duration="4000">
+            <h1>Are You Missing Patients Because You Can't Reply Fast Enough?</h1>
+            <p>Let's see what's happening in your clinic every day...</p>
+        </div>
+
+        <!-- Scene 2: The Problem - Overwhelming Messages -->
+        <div class="scene scene-2" data-duration="6000">
+            <div class="problem-icon">😰</div>
+            <h2>The Daily Struggle</h2>
+            <p>Messages flooding in from WhatsApp, Facebook, Instagram...</p>
+            <p style="margin-top: 20px; font-size: 1.5em;">While you're treating patients, questions pile up unanswered</p>
+        </div>
+
+        <!-- Scene 3: Show actual messages -->
+        <div class="scene scene-3" data-duration="7000">
+            <h2>Meanwhile, Your Patients Are Asking...</h2>
+            <div class="chat-container">
+                <div class="message-bubble">What are your office timings?</div>
+                <div class="message-bubble">Do you treat diabetic patients?</div>
+                <div class="message-bubble">How much is the consultation fee?</div>
+                <div class="message-bubble missed-message">❌ No response... They went to another clinic</div>
+            </div>
+        </div>
+
+        <!-- Scene 4: The Cost -->
+        <div class="scene scene-4" data-duration="5000">
+            <div class="problem-icon">💔</div>
+            <h2>The Real Cost</h2>
+            <div class="stats">
+                <div class="stat">
+                    <span class="stat-number">30+</span>
+                    <span class="stat-label">Queries Daily</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">3-5</span>
+                    <span class="stat-label">Hours Wasted</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">40%</span>
+                    <span class="stat-label">Lost Patients</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scene 5: Introducing Solution -->
+        <div class="scene scene-5" data-duration="5000">
+            <div class="solution-icon">💡</div>
+            <h2>What If There Was a Better Way?</h2>
+            <p>Imagine having a smart assistant that works 24/7...</p>
+            <p style="margin-top: 20px;">Never sleeps, never misses a message, always polite</p>
+        </div>
+
+        <!-- Scene 6: How It Works -->
+        <div class="scene scene-6" data-duration="6000">
+            <div class="solution-icon">🤖</div>
+            <h2>Meet Your AI Assistant</h2>
+            <div class="benefit-box">
+                <h3>Instant Answers</h3>
+                <p>Automatically replies to common questions about timings, fees, services, location</p>
+            </div>
+            <div class="benefit-box">
+                <h3>Works Everywhere</h3>
+                <p>WhatsApp • Facebook • Instagram • Telegram</p>
+            </div>
+        </div>
+
+        <!-- Scene 7: More Benefits -->
+        <div class="scene scene-7" data-duration="6000">
+            <h2>But That's Not All...</h2>
+            <div class="benefit-box">
+                <h3>📱 Auto Social Media Posts</h3>
+                <p>Daily health tips and awareness posts - completely automated</p>
+            </div>
+            <div class="benefit-box">
+                <h3>📦 Inventory Alerts</h3>
+                <p>Low on medicines? Automatic alerts and vendor messages</p>
+            </div>
+            <div class="benefit-box">
+                <h3>🔔 Smart Forwarding</h3>
+                <p>Complex questions? Sent directly to you with patient details</p>
+            </div>
+        </div>
+
+        <!-- Scene 8: Results -->
+        <div class="scene scene-8" data-duration="6000">
+            <div class="solution-icon">🎯</div>
+            <h2>Your Results</h2>
+            <div class="stats">
+                <div class="stat">
+                    <span class="stat-number">15+</span>
+                    <span class="stat-label">Hours Saved Weekly</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">0</span>
+                    <span class="stat-label">Missed Messages</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">24/7</span>
+                    <span class="stat-label">Patient Support</span>
+                </div>
+            </div>
+            <p style="margin-top: 40px; font-size: 1.5em;">Focus on treating patients, not answering repetitive questions!</p>
+        </div>
+
+        <!-- Scene 9: Call to Action -->
+        <div class="scene scene-9" data-duration="8000">
+            <h1>Ready to Transform Your Clinic?</h1>
+            <p style="font-size: 2em; margin-top: 30px;">Please contact us for your automation needs</p>
+            <p style="margin-top: 30px; font-size: 1.5em;">Let's discuss how we can help YOUR specific practice</p>
+        </div>
+    </div>
+
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="controls">
+        <button class="control-btn" onclick="restartVideo()">↻ Restart</button>
+        <button class="control-btn" onclick="togglePause()" id="pauseBtn">⏸ Pause</button>
+    </div>
+
+    <script>
+        let currentScene = 0;
+        let isPaused = false;
+        let sceneTimeout;
+        const scenes = document.querySelectorAll('.scene');
+        const totalScenes = scenes.length;
+
+        function showScene(index) {
+            scenes.forEach((scene, i) => {
+                scene.classList.remove('active');
+                if (i === index) {
+                    scene.classList.add('active');
+                }
+            });
+
+            const progress = ((index + 1) / totalScenes) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+
+            if (!isPaused && index < totalScenes - 1) {
+                const duration = parseInt(scenes[index].dataset.duration);
+                sceneTimeout = setTimeout(() => {
+                    currentScene++;
+                    showScene(currentScene);
+                }, duration);
+            }
+        }
+
+        function restartVideo() {
+            clearTimeout(sceneTimeout);
+            currentScene = 0;
+            isPaused = false;
+            document.getElementById('pauseBtn').textContent = '⏸ Pause';
+            showScene(0);
+        }
+
+        function togglePause() {
+            isPaused = !isPaused;
+            const btn = document.getElementById('pauseBtn');
+            
+            if (isPaused) {
+                clearTimeout(sceneTimeout);
+                btn.textContent = '▶ Play';
+            } else {
+                btn.textContent = '⏸ Pause';
+                if (currentScene < totalScenes - 1) {
+                    const duration = parseInt(scenes[currentScene].dataset.duration);
+                    sceneTimeout = setTimeout(() => {
+                        currentScene++;
+                        showScene(currentScene);
+                    }, duration);
+                }
+            }
+        }
+
+        showScene(0);
+    </script>
+</body>
+</html>
